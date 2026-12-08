@@ -1,0 +1,17 @@
+{
+  "name": "fishtrack",
+  "version": "1.0.0",
+  "description": "Fishing business management tracker: trips, catches, expenses, bill scanning, partner and crew profit distribution.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed-demo.js",
+    "test": "node --test --test-reporter=spec test/*.test.js"
+  },
+  "license": "UNLICENSED"
+}

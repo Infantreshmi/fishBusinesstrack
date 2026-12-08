@@ -1,0 +1,19 @@
+# Dependencies (none required today, kept for safety)
+node_modules/
+
+# Runtime data: database, uploaded bills. Never commit real business data.
+data/
+data-*/
+*.db
+*.db-wal
+*.db-shm
+
+# Local config and secrets
+.env
+.env.*
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.log
