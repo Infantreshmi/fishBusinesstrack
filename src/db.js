@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { FUNDING_SCHEMA } from './funding.js';
 
 /**
  * Money is stored as integer minor units (paise/cents) and weights as integer grams,
@@ -188,6 +189,7 @@ export function openDatabase(file) {
   db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
+  db.exec(FUNDING_SCHEMA);
   const seed = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   seed.run('distribution', JSON.stringify(DEFAULT_RULES));
   seed.run('currency_code', JSON.stringify('INR'));

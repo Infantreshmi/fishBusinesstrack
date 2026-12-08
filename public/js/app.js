@@ -2,6 +2,10 @@ import { api, setUnauthorizedHandler, state } from './api.js';
 import { h, toast, errorBox } from './ui.js';
 import { currentPath, dispatch, setMount, setRoutes } from './router.js';
 import * as pages from './pages.js';
+import { funding } from './funding.js';
+import { lang, t, toggleLang } from './i18n.js';
+
+document.documentElement.lang = lang() === 'ta' ? 'ta' : 'en';
 
 const root = document.getElementById('app');
 
@@ -18,13 +22,14 @@ const ROUTES = [
   [/^\/users$/, pages.users],
   [/^\/settings$/, pages.settings],
   [/^\/account$/, pages.account],
+  [/^\/funding$/, funding],
 ];
 
 const NAV = [
   { group: null, items: [['#/dashboard', 'Dashboard', '📊']] },
   { group: 'Operations', items: [['#/trips', 'Trips', '⛵'], ['#/expenses', 'Expenses & bills', '🧾'], ['#/settlements', 'Profit settlement', '🤝'], ['#/reports', 'Reports', '📈']] },
   { group: 'Setup', items: [['#/m/boats', 'Boats', '🚤'], ['#/m/partners', 'Partners & capital', '💼'], ['#/m/employees', 'Crew', '👥'], ['#/m/buyers', 'Buyers', '🏪'], ['#/m/equipment', 'Equipment', '🧊']] },
-  { group: 'Admin', adminOnly: true, items: [['#/users', 'Users & access', '🔐'], ['#/settings', 'Profit rules', '⚙️']] },
+  { group: 'Admin', adminOnly: true, items: [['#/funding', t('nav.funding'), '🪙'], ['#/users', 'Users & access', '🔐'], ['#/settings', 'Profit rules', '⚙️']] },
 ];
 
 setRoutes(ROUTES);
@@ -123,6 +128,7 @@ function showShell() {
       'div',
       { class: 'nav-foot' },
       h('a', { href: '#/account', class: 'nav-link', 'data-href': '#/account' }, '👤 Account'),
+      h('button', { type: 'button', class: 'nav-link as-button', onclick: toggleLang }, `🌐 ${t('lang.toggle')}`),
       h('button', { type: 'button', class: 'nav-link as-button', onclick: signOut }, '↩ Sign out'),
       h('div', { class: 'who' }, user.name, h('span', { class: 'role' }, user.role)),
     ),

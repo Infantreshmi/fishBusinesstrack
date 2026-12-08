@@ -19,6 +19,14 @@ import { ADMIN_ROLES, RESOURCES, USER_ROLES, WRITE_ROLES, resourceMeta } from '.
 import { deleteRecord, getRaw, getView, listRows, saveRecord, serialize, toCsv } from './crud.js';
 import { validateRules } from './finance.js';
 import {
+  fundingSummary,
+  normalizeEntry,
+  normalizeGold,
+  normalizeLiability,
+  saveBankSnapshot,
+  saveBoat,
+} from './funding.js';
+import {
   boatProfitability,
   buildSettlement,
   dashboard,
@@ -371,6 +379,79 @@ export function registerRoutes(r, { db, uploadsDir, config }) {
   });
 
   // ---------- Dashboard & reports ----------
+
+  // ---------- Boat & personal funding (owner/admin only; separate from trip profit) ----------
+
+  const FUND_ROLES = ADMIN_ROLES;
+  // Validation errors are RangeError from funding.js; show them as 400 with the message.
+  const checked = (fn) => {
+    try {
+      return fn();
+    } catch (err) {
+      if (err instanceof RangeError) throw new HttpError(400, err.message);
+      throw err;
+    }
+  };
+  const fundRow = (table, id) => {
+    const row = db.prepare(`SELECT * FROM ${table} WHERE id = ?`).get(toId(id));
+    if (!row) throw new HttpError(404, 'Not found');
+    return row;
+  };
+
+  r.get('/api/funding', { roles: FUND_ROLES }, (ctx) => {
+    ctx.json(200, {
+      summary: fundingSummary(db),
+      entries: db.prepare('SELECT * FROM fund_entries ORDER BY entry_date DESC, id DESC').all(),
+    });
+  });
+
+  r.put('/api/funding/boat', { roles: FUND_ROLES }, async (ctx) => {
+    const body = await ctx.readJson();
+    const boat = checked(() => saveBoat(db, body));
+    audit(db, ctx.user.id, 'update', 'funding_boat', null, boat.name);
+    ctx.json(200, boat);
+  });
+
+  r.put('/api/funding/bank', { roles: FUND_ROLES }, async (ctx) => {
+    const body = await ctx.readJson();
+    checked(() => saveBankSnapshot(db, body));
+    audit(db, ctx.user.id, 'update', 'funding_bank', null, null);
+    ctx.json(200, fundingSummary(db).bank);
+  });
+
+  const fundCrud = (path, table, normalize) => {
+    r.post(`/api/funding/${path}`, { roles: FUND_ROLES }, async (ctx) => {
+      const body = await ctx.readJson();
+      const data = checked(() => normalize(body));
+      const cols = Object.keys(data);
+      const id = Number(
+        db.prepare(`INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`).run(...cols.map((c) => data[c])).lastInsertRowid,
+      );
+      audit(db, ctx.user.id, 'create', table, id, null);
+      ctx.json(201, fundRow(table, id));
+    });
+    r.patch(`/api/funding/${path}/:id`, { roles: FUND_ROLES }, async (ctx) => {
+      fundRow(table, ctx.params.id);
+      const body = await ctx.readJson();
+      const data = checked(() => normalize(body));
+      const cols = Object.keys(data);
+      db.prepare(`UPDATE ${table} SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`).run(
+        ...cols.map((c) => data[c]),
+        toId(ctx.params.id),
+      );
+      audit(db, ctx.user.id, 'update', table, toId(ctx.params.id), null);
+      ctx.json(200, fundRow(table, ctx.params.id));
+    });
+    r.del(`/api/funding/${path}/:id`, { roles: FUND_ROLES }, (ctx) => {
+      fundRow(table, ctx.params.id);
+      db.prepare(`DELETE FROM ${table} WHERE id = ?`).run(toId(ctx.params.id));
+      audit(db, ctx.user.id, 'delete', table, toId(ctx.params.id), null);
+      ctx.json(200, { ok: true });
+    });
+  };
+  fundCrud('entries', 'fund_entries', normalizeEntry);
+  fundCrud('liabilities', 'fund_liabilities', normalizeLiability);
+  fundCrud('gold', 'fund_gold', normalizeGold);
 
   r.get('/api/dashboard', {}, (ctx) => ctx.json(200, dashboard(db, ctx.query.get('month'))));
 
