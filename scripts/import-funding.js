@@ -8,11 +8,11 @@
  *
  * File format (amounts in rupees; negative = money out):
  * {
- *   "boat":        { "name": "...", "price": 7500000, "partner_share": 2500000, "planned_loan": 3550000, "partner_treatment": "unknown" },
+ *   "boat":        { "name": "...", "price": 1000000, "partner_share": 300000, "planned_loan": 500000, "partner_treatment": "unknown" },
  *   "bank":        { "date": "2026-12-07", "balance": 100000 },
- *   "entries":     [ { "entry_date": "2026-12-07", "pot": "loan", "category": "gold", "label": "...", "amount": -1823000, "proof": "..." } ],
- *   "liabilities": [ { "name": "...", "lender": "...", "in_whose_name": "...", "outstanding": 445000, "note": "..." } ],
- *   "gold":        [ { "label": "...", "principal": 1100000, "old_rate": 9430, "new_rate": 8530, "note": "..." } ]
+ *   "entries":     [ { "entry_date": "2026-12-07", "pot": "loan", "category": "gold", "label": "...", "amount": -150000, "proof": "..." } ],
+ *   "liabilities": [ { "name": "...", "lender": "...", "in_whose_name": "...", "outstanding": 100000, "note": "..." } ],
+ *   "gold":        [ { "label": "...", "principal": 100000, "old_rate": 1000, "new_rate": 800, "note": "..." } ]
  * }
  */
 import fs from 'node:fs';
